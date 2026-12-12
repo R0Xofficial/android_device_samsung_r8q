@@ -25,15 +25,29 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+import /init.recovery.qcom_decrypt.rc
 import /init.recovery.modem.rc
+
+on early-init
+    mkdir /mnt/vendor/persist
+    mkdir /mnt/vendor/efs
+    mkdir /mnt/vendor/spunvm
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
-    # Mount firmware
+    start encryptioncheck
+
+    # Samsung keymaster/gatekeeper/sec_nvm need these at the vendor paths and
+    # for the whole session (do NOT unmount them before the PIN is entered).
     mkdir /vendor/firmware_mnt
     mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro
+    mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs ro
+
+on post-fs-data
+    mkdir /data/vendor/keymaster
 
 on boot
     stop recovery
@@ -42,3 +56,20 @@ on boot
 
 on property:vendor.modem.stable=1
     start recovery
+
+on property:crypto.ready=1
+    start keymaster-sb-4-0
+    start spdaemon
+    start sec_nvm
+
+on property:crypto.ready=0
+    stop keymaster-sb-4-0
+    stop spdaemon
+    stop sec_nvm
+
+service encryptioncheck /system/bin/encryptioncheck.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
