@@ -37,14 +37,13 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
-    start encryptioncheck
 
     # Samsung keymaster/gatekeeper/sec_nvm need these at the vendor paths and
     # for the whole session (do NOT unmount them before the PIN is entered).
     mkdir /vendor/firmware_mnt
     mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
-    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro
-    mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs ro
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist rw
+    mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs rw
 
 on post-fs-data
     mkdir /data/vendor/keymaster
@@ -67,9 +66,3 @@ on property:crypto.ready=0
     stop spdaemon
     stop sec_nvm
 
-service encryptioncheck /system/bin/encryptioncheck.sh
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:recovery:s0
