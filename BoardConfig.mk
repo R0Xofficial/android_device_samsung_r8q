@@ -69,7 +69,6 @@ BOARD_ROOT_EXTRA_FOLDERS := \
 # Android Verified Boot
 
 # Properties
-TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
