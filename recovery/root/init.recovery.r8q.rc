@@ -1,0 +1,2 @@
+on early-boot
+    write /sys/class/backlight/ae94000.dsi.0/brightness 512

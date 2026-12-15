@@ -32,36 +32,28 @@ QCOM_BOARD_PLATFORMS += $(TARGET_BOARD_PLATFORM)
 BOARD_CUSTOM_BOOTIMG_MK := $(DEVICE_PATH)/mkbootimg.mk
 
 TARGET_KERNEL_ARCH := $(TARGET_ARCH)
-BOARD_KERNEL_IMAGE_NAME := Image.gz
+BOARD_KERNEL_IMAGE_NAME := Image
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/$(BOARD_KERNEL_IMAGE_NAME)
-BOARD_INCLUDE_RECOVERY_DTBO := true
-BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 
 BOARD_KERNEL_CMDLINE := \
-    console=null \
-    androidboot.hardware=qcom \
-    androidboot.memcg=1 \
-    lpm_levels.sleep_disabled=1 \
-    video=vfb:640x400,bpp=32,memsize=3072000 \
-    msm_rtb.filter=0x237 \
-    service_locator.enable=1 \
-    androidboot.usbcontroller=a600000.dwc3 \
-    swiotlb=2048 \
-    printk.devkmsg=on \
-    firmware_class.path=/vendor/firmware_mnt/image \
+    console=tty0 \
+    arm-smmu.disable_bypass=0 \
+    clk_ignore_unused \
+    i2c_qcom_geni.r8q_force_fifo=1 \
+    irqchip.gicv3_pseudo_nmi=1 \
+    msm.r8q_zap_dyn=1 \
+    msm.r8q_zap_secvid=0 \
+    msm.transparent_hugepage=0 \
+    pd_ignore_unused \
+    cpuidle.governor=teo \
+    firmware_class.path=/vendor/firmware/ \
     loop.max_part=7 \
-    msm_ss.restart_level=1 \
-    panic=0
+    printk.devkmsg=on \
+    panic=30
 
-BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
-BOARD_MKBOOTIMG_ARGS := \
-    --dtb $(DEVICE_PATH)/prebuilt/dtb \
-    --kernel_offset 0x00008000 \
-    --ramdisk_offset 0x02000000 \
-    --tags_offset 0x01e00000 \
-    --dtb_offset 0x01f00000 \
-    --header_version 2
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_MKBOOTIMG_ARGS := --header_version 4
 BOARD_ROOT_EXTRA_FOLDERS := \
     carrier \
     efs \
@@ -75,11 +67,6 @@ BOARD_ROOT_EXTRA_FOLDERS := \
     spu
 
 # Android Verified Boot
-BOARD_AVB_ENABLE := true
-BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
-BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 1
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 
 # Properties
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
@@ -122,16 +109,12 @@ TARGET_USES_MKE2FS := true
 TW_MAINTAINER := R0Xofficial
 TW_THEME := portrait_hdpi
 TW_SCREEN_BLANK_ON_BOOT := true
-TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_MAX_BRIGHTNESS := 486
-TW_DEFAULT_BRIGHTNESS := 128
+TW_BRIGHTNESS_PATH := "/sys/class/backlight/ae94000.dsi.0/brightness"
+TW_MAX_BRIGHTNESS := 1023
+TW_DEFAULT_BRIGHTNESS := 512
 TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone17/temp"
 TW_Y_OFFSET := 89
 TW_H_OFFSET := -89
-TW_NO_REBOOT_BOOTLOADER := true
-TW_HAS_DOWNLOAD_MODE := true
-TARGET_RECOVERY_QCOM_RTC_FIX := true
 TW_BACKUP_EXCLUSIONS := /data/fonts
 TW_EXTRA_LANGUAGES := true
 TW_EXCLUDE_DEFAULT_USB_INIT := true

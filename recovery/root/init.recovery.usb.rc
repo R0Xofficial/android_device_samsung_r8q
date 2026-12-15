@@ -45,10 +45,6 @@ on init
     write /config/usb_gadget/g1/os_desc/qw_sign "MSFT100"
     setprop sys.usb.configfs 1
 
-    # Samsung usb_notify: booting delay waits until lock state leaves INIT (3).
-    # Android framework normally sets it, recovery has none, so the first USB host
-    # (OTG) event is held back until a VBUS event. 0 = UNLOCK releases it.
-    write /sys/class/usb_notify/usb_control/usb_sl 0
 
 on boot
     setprop sys.usb.mtp.device_type 3
@@ -61,9 +57,9 @@ on boot && property:vendor.usb.use_ffs_mtp=1
 on property:ro.boot.usbconfigfs=false
    setprop sys.usb.configfs 0
 
-on property:ro.boot.usbcontroller=*
-    setprop sys.usb.controller ${ro.boot.usbcontroller}
-    write /sys/class/udc/${ro.boot.usbcontroller}/device/../mode peripheral
+on early-init
+    # mainline: UDC is named after the dwc3 node (usb@a600000)
+    setprop sys.usb.controller a600000.usb
 
 on property:sys.usb.ffs.ready=1
     mkdir /config/usb_gadget/g1/configs/b.1
