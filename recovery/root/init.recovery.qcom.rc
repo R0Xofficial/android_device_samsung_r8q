@@ -44,6 +44,11 @@ on fs
     mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
     mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist rw
     mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs rw
+    # TWRP mounts these again with other flags -> EBUSY, so bind them
+    mkdir /efs
+    mkdir /persist
+    mount none /mnt/vendor/efs /efs bind
+    mount none /mnt/vendor/persist /persist bind
 
 on post-fs-data
     mkdir /data/vendor/keymaster
