@@ -1,2 +1,6 @@
+on init
+    # ROM-compatible: bootconfig androidboot.boot_devices comes from vendor_boot
+    symlink /dev/block/platform/${ro.boot.boot_devices} /dev/block/bootdevice
+
 on early-boot
     write /sys/class/backlight/ae94000.dsi.0/brightness 512

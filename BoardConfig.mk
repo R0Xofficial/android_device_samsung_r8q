@@ -35,21 +35,8 @@ TARGET_KERNEL_ARCH := $(TARGET_ARCH)
 BOARD_KERNEL_IMAGE_NAME := Image
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/$(BOARD_KERNEL_IMAGE_NAME)
 
-BOARD_KERNEL_CMDLINE := \
-    console=tty0 \
-    arm-smmu.disable_bypass=0 \
-    clk_ignore_unused \
-    i2c_qcom_geni.r8q_force_fifo=1 \
-    irqchip.gicv3_pseudo_nmi=1 \
-    msm.r8q_zap_dyn=1 \
-    msm.r8q_zap_secvid=0 \
-    msm.transparent_hugepage=0 \
-    pd_ignore_unused \
-    cpuidle.governor=teo \
-    firmware_class.path=/vendor/firmware/ \
-    loop.max_part=7 \
-    printk.devkmsg=on \
-    panic=30
+# The kernel command line and bootconfig come from the ROM vendor_boot.img (GRUB appends it).
+BOARD_KERNEL_CMDLINE := printk.devkmsg=on
 
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_BOOT_HEADER_VERSION := 4
