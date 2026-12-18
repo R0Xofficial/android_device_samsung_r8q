@@ -1,6 +1,24 @@
+# mainline kernels have no /dev/ashmem: make Android 12 libcutils use memfd instead
+on early-init
+    setprop sys.use_memfd true
+    mkdir /mnt/vendor/persist
+    mkdir /mnt/vendor/efs
+
 on init
     # ROM-compatible: bootconfig androidboot.boot_devices comes from vendor_boot
     symlink /dev/block/platform/${ro.boot.boot_devices} /dev/block/bootdevice
+
+on fs
+    wait /dev/block/bootdevice/by-name/persist 5
+    wait /dev/block/bootdevice/by-name/efs 5
+    # same as the regular OrangeFox: mount efs/persist under /mnt/vendor (rw) and bind them
+    # to /efs and /persist, because the recovery would get EBUSY mounting them a second time
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist rw
+    mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs rw
+    mkdir /efs
+    mkdir /persist
+    mount none /mnt/vendor/efs /efs bind
+    mount none /mnt/vendor/persist /persist bind
 
 on early-boot
     write /sys/class/backlight/ae94000.dsi.0/brightness 512
