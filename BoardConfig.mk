@@ -117,3 +117,6 @@ TWRP_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
 TW_INCLUDE_LIBRESETPROP := true
 TW_INCLUDE_RESETPROP := true
+
+# SELinux rules for the mainline kernel (kdevtmpfs)
+BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy

@@ -1,0 +1,9 @@
+# SELinux enforcing: kdevtmpfs (domain kernel) creates and removes device nodes
+# (mmcblk0 when an SD card is inserted/removed, dm-N, dri/renderD128, usb nodes).
+# The recovery domain itself is permissive (bootable/recovery/sepolicy/twrp.te).
+recovery_only(`
+  allow kernel device:dir { search getattr setattr write add_name remove_name create rmdir };
+  allow kernel device:blk_file { getattr setattr create unlink };
+  allow kernel device:chr_file { getattr setattr create unlink };
+  allow kernel device:lnk_file { getattr setattr create unlink };
+')
